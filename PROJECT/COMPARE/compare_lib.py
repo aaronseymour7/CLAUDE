@@ -59,17 +59,16 @@ def neel(N):
 # ---------- QPF ----------
 def run_qpf(H, ed, psi, eps, method="v3", Rs=(1, 2, 3, 4), ks=(1, 2, 3, 4, 6, 8, 12, 16)):
     """method 'v3' / 'v4': authors' design (T = pi/gap, t_i <= T/3). 'v5': minimax design, no per-pulse cap, best of
-    T = c pi/gap over c in V5_C ('v5-log': log-mean objective). Cheapest (R, k) passing eps at k, at the next k and with
+    T = c pi/gap over c in V5_C. Cheapest (R, k) passing eps at k, at the next k and with
     the exact filter."""
-    if isinstance(method, str) and method.startswith("v5"):
-        obj = "logmean" if method == "v5-log" else "minimax"
-        outs = [run_qpf(H, ed, psi, eps, (obj, c), Rs, ks) for c in V5_C]
+    if method == "v5":
+        outs = [run_qpf(H, ed, psi, eps, c, Rs, ks) for c in V5_C]
         outs = [o for o in outs if o is not None]
         return min(outs, key=lambda o: o["cx_per_success"]) if outs else None
     N = ed.N
-    if isinstance(method, tuple):
-        ds = design_v5(ed.gap / ed.W, method[1], method[0])
-        method = f"v5{'-log' if method[0] == 'logmean' else ''}, T={method[1]:g} pi/gap"
+    if not isinstance(method, str):                       # v5 at one total time T = c pi/gap
+        ds = design_v5(ed.gap / ed.W, method)
+        method = f"v5, T={method:g} pi/gap"
     else:
         ds = best_design(ed.gap / ed.W, method)
     c = ed.V.conj().T @ psi
