@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("QSP", "QETU", "QPF")]
 import qetu as _qetu  # noqa: E402
 import qpf as _qpf  # noqa: E402
-from design import best_design, filt  # noqa: E402
+from design import V5_C, best_design, design_v5, filt  # noqa: E402
 from filter_design import minmax, sigmas, x_of  # noqa: E402
 from qsp_step import phases, response  # noqa: E402
 
@@ -58,9 +58,19 @@ def neel(N):
 
 # ---------- QPF ----------
 def run_qpf(H, ed, psi, eps, method="v3", Rs=(1, 2, 3, 4), ks=(1, 2, 3, 4, 6, 8, 12, 16)):
-    """Authors' design on the global gap; cheapest (R, k) passing eps at k, at the next k and with the exact filter."""
+    """method 'v3' / 'v4': authors' design (T = pi/gap, t_i <= T/3). 'v5': minimax design, no per-pulse cap, best of
+    T = c pi/gap over c in V5_C. Cheapest (R, k) passing eps at k, at the next k and with
+    the exact filter."""
+    if method == "v5":
+        outs = [run_qpf(H, ed, psi, eps, c, Rs, ks) for c in V5_C]
+        outs = [o for o in outs if o is not None]
+        return min(outs, key=lambda o: o["cx_per_success"]) if outs else None
     N = ed.N
-    ds = best_design(ed.gap / ed.W, method)
+    if not isinstance(method, str):                       # v5 at one total time T = c pi/gap
+        ds = design_v5(ed.gap / ed.W, method)
+        method = f"v5, T={method:g} pi/gap"
+    else:
+        ds = best_design(ed.gap / ed.W, method)
     c = ed.V.conj().T @ psi
     fE = filt(ds["times"], ds["phases"], (ed.E - ed.E0) / ed.W)
     best, cache = None, {}
