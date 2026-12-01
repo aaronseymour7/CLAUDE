@@ -1,0 +1,6 @@
+  N=10 delta=-0.0308 gaps s=0.550 g=0.242 W=6.59
+    QPF QPF (t_i, δ_i) done
+    QPF QPF (t_i) done
+    QETU [QETU] gap=0.0368 dmin=[12, 20, 44, 54, 58, 60, 70, 74, 76, 90, 94] evals=143
+    QETU [QETU tau_max] gap=0.0368 dmin=[6, 10, 22, 28, 30, 32, 38, 40, 48] evals=91
+    QETU [QETU tau_max, singlet gap] gap=0.0835 dmin=[6, 16, 18, 24, 28] evals=60
