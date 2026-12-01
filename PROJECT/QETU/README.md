@@ -28,7 +28,7 @@ Run `python check.py`, then `python run_qetu.py` (about 1 minute).
 | CNOT per query | 144 | 283 | 552 | 1112 |
 | Rz per query | 51 | 98 | 196 | 402 |
 
-That is about 140 CNOT per Trotter step: 15 bonds × XX, YY, ZZ, each of which is a 3-qubit Z_a-coupled Pauli rotation.
+That is about 140 CNOT per Trotter step: 9 bonds (5 J1, 4 J2) × XX, YY, ZZ = 27 terms, each of which becomes a 3-qubit Z_a-coupled Pauli rotation. For reference, one plain step (no ancilla) is 48 CNOT, and one step made controlled with qiskit's generic `.control()` is 192.
 
 ## Checks (`check.py`)
 - **Circuit and simulator agree.** The full qiskit circuit and the fast simulator agree to 1e-15.
