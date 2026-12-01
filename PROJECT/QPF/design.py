@@ -49,3 +49,27 @@ def filt(times, phases, lam):
     """Designed filter prod_i cos(t_i lam + delta_i) on scaled energies lam."""
     lam = np.asarray(lam, float)[..., None]
     return np.prod(np.cos(lam * np.asarray(times) + np.asarray(phases)), axis=-1)
+
+
+# ---------- v5: minimax (or log-mean) design, no per-pulse cap, total-time knob ----------
+# Reuses the optimizer from ORNL/qpf/design_plus.py (PR #23): soft-max of log prod cos^2(t_i E) over [g, 1] with a
+# temperature schedule (-> worst-case leakage), analytic gradients, multistart SLSQP, m = 4..12, short pulses dropped.
+# v5 removes the authors' t_i <= T/3 cap (cap_frac = 1: only sum t_i = T) and treats T = c pi / g as a knob.
+# Zero phases (pure cos(t_i H)), so a perfect filter keeps the full ground-state weight.
+def _design_plus():
+    import importlib.util, os
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                        "ORNL", "qpf", "design_plus.py")
+    spec = importlib.util.spec_from_file_location("ornl_design_plus", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+V5_C = (1.0, 1.5, 2.0)
+
+
+def design_v5(g, c=1.0, objective="minimax"):
+    """objective 'minimax' (worst leaked level) or 'logmean' (mean of log leakage); no per-pulse cap."""
+    r = _design_plus().design(g, objective=objective, c=c, cap_frac=1.0)
+    return dict(times=r["times"], phases=r["phases"], m=r["m"], cost=r["max_leak"], f0=1.0, c=c, objective=objective)
