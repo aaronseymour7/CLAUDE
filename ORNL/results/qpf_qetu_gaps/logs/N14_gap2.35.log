@@ -1,0 +1,11 @@
+  N=14 delta=+0.4788 gaps s=2.350 g=1.361 W=11.86
+    QPF QPF (t_i, δ_i) done
+    QPF QPF (t_i) done
+    QETU [QETU] gap=0.1148 dmin=[6, 10, 14, 16, 22, 32, 34, 38, 40] evals=79
+    QETU [QETU tau_max] gap=0.1148 dmin=[4, 6, 8, 14, 18, 22] evals=51
+    QETU [QETU tau_max, singlet gap] gap=0.1982 dmin=[4, 6, 12, 16] evals=42
+    QETU [J2(k=2) -> singlet] gap=0.1982 dmin=[6, 24, 26] evals=63
+    QETU [J2(k=3) -> singlet] gap=0.1982 dmin=[2, 4, 6, 12, 22, 24] evals=54
+    QETU [J2(k=4) -> singlet] gap=0.1982 dmin=[2, 4, 6, 18, 20] evals=48
+    QETU [J2(k=6) -> singlet] gap=0.1982 dmin=[2, 4, 6, 14] evals=39
+  N=14 delta=+0.4788 done [1521 s]
