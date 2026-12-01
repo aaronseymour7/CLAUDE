@@ -13,4 +13,4 @@ The methods are imported from `../QSP`, `../QETU` and `../QPF`. `compare_lib.py`
 - QPF: CNOT per success 17 400 (5 000 with early abort), H-time per success 98.
 - QETU: d = 32, CNOT per success 26 400, H-time per success 71.
 
-Run it with `jupyter nbconvert --to notebook --execute compare.ipynb`, in about 15 s. N ≤ 8 is practical.
+Cell 0 installs anything missing (including pyqsp, whose pip build is broken) into the notebook's own Python, so a fresh clone runs as is. Run it with `jupyter nbconvert --to notebook --execute compare.ipynb`, in about 15 s. N ≤ 8 is practical.
