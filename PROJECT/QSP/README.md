@@ -1,4 +1,4 @@
-# N = 6 pipeline, step 1: QSP only
+# PROJECT / QSP: the QSP step (N = 6)
 
 There is no Trotterisation and no circuit for H yet. The global gap is used and there is no J² stage. QETU builds on this step next.
 
@@ -7,7 +7,7 @@ There is no Trotterisation and no circuit for H yet. The global gap is used and 
 | Hamiltonian (dimerised J1-J2, open, J2 = 0.2411) | qiskit `SparsePauliOp`, numpy ED in the S^z = 0 sector |
 | QSP phases | **pyqsp** `QuantumSignalProcessingPhases(..., method="sym_qsp", chebyshev_basis=True)`, i.e. the symmetric-QSP Newton solver (Dong, Lin, Ni, Wang) |
 | check of the phases | pyqsp `SymmetricQSPProtocol` response on the spectrum, and **PennyLane** `qml.poly_to_angles` + `qml.qsvt` at d ≤ 24 (`pennylane_check.py`) |
-| filter polynomial | Dong–Lin–Tong Eq. (11) min-max design, c = 0.999, η = 0.1. No package has it; it is the small linear program `QETU/qetu.py: minmax` |
+| filter polynomial | Dong–Lin–Tong Eq. (11) min-max design, c = 0.999, η = 0.1. No package has it; it is the small linear program `filter_design.py` |
 
 The QSP variable is x = cos(((π − 2η)(E − E0)/W + η)/2), the DLT mapping that QETU will realise with controlled time evolutions.
 
@@ -34,7 +34,7 @@ The QSP variable is x = cos(((π − 2η)(E − E0)/W + η)/2), the DLT mapping 
   Roughly, d grows linearly in W/Δ and logarithmically in 1/ε.
 - **Success probability.** With c = 0.999 and the min-max error t shared between the pass and stop bands, F(ground) = 0.90–0.99. So p = γ·F(ground)² sits 2–20% below γ.
 
-Run with `python N6/qsp_step.py` and `python N6/pennylane_check.py`.
+Run from this folder: `python qsp_step.py` (about 2 min) and `python pennylane_check.py`.
 
 ## pyqsp install note
 pyqsp 0.2.0's `setup.py` fails to build with current setuptools (the `install_layout` error). It is pure Python, so copying its `pyqsp/` folder from the sdist into site-packages works.

@@ -7,7 +7,7 @@ Packages do the standard parts:
   PennyLane              independent check at low degree: qml.poly_to_angles + qml.qsvt on the same polynomial
 The one piece no package implements is the QETU filter design itself, Dong-Lin-Tong (PRX Quantum 3, 040305) Eq. (11):
 the even Chebyshev polynomial F of degree d that is closest to c = 0.999 at the ground state and to 0 on the rest of the
-spectrum (min-max, a small linear program, QETU/qetu.py: minmax).
+spectrum (min-max, a small linear program, filter_design.py).
 
 QSP variable (DLT): Hs = (H - E0)/(Emax - E0) in [0, 1]; x = cos(((pi - 2 eta) Hs + eta)/2), eta = 0.1. The ground state
 maps to x0 = cos(eta/2), the first excited state to x1. QETU will later realise x through a controlled time evolution;
@@ -19,7 +19,7 @@ number of signal-operator calls (d; each becomes one controlled time evolution i
 F(x0), the worst stop-band |F|, the success probability p and the fidelity, evaluated through the QSP response of the
 solved phases (not the target polynomial).
 
-    python N6/qsp_step.py           # writes N6/out/qsp_step.csv, qsp_order_vs_eps.csv and fig_qsp_step.png
+    python qsp_step.py           # writes out/qsp_step.csv, qsp_order_vs_eps.csv and fig_qsp_step.png
 """
 import contextlib
 import io
@@ -33,12 +33,12 @@ from qiskit.quantum_info import SparsePauliOp
 
 warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.dirname(HERE), os.path.join(os.path.dirname(HERE), "QETU")]
-from qetu import minmax, F  # noqa: E402  (DLT Eq. 11 design, c = 0.999)
+sys.path[:0] = [HERE]
+from filter_design import minmax, F, sigmas, x_of, full_cheb  # noqa: E402  (DLT Eq. 11, c = 0.999)
 from pyqsp.angle_sequence import QuantumSignalProcessingPhases  # noqa: E402
 from pyqsp.sym_qsp_opt import SymmetricQSPProtocol  # noqa: E402
 
-N, J1, J2, ETA = 6, 1.0, 0.2411, 0.1
+N, J1, J2 = 6, 1.0, 0.2411
 DELTAS = [-0.2, -0.1, 0.0, 0.1, 0.3, 0.5]
 GAMMAS = [0.1, 0.5, 0.9]
 EPS = [1e-2, 1e-3, 1e-4]
@@ -64,14 +64,8 @@ def staggered_trial(g0, gamma, s):
     return np.exp(-1j * brentq(f, es[i - 1], es[i], xtol=1e-14) * Z) * g0
 
 
-def sigmas(gap_s):
-    c1 = np.pi - 2 * ETA
-    mu, Dl = ETA + c1 * gap_s / 2, c1 * gap_s
-    return [np.cos(a / 2) for a in (np.pi - ETA, mu + Dl / 2, mu - Dl / 2, ETA)]
-
-
 def phases(coef, d):
-    full = np.zeros(d + 1); full[::2] = coef
+    full = full_cheb(coef)
     with contextlib.redirect_stdout(io.StringIO()) as log:
         phis, red, parity = QuantumSignalProcessingPhases(full, method="sym_qsp", chebyshev_basis=True)
     iters = sum(1 for l in log.getvalue().splitlines() if l.startswith("iter:"))
@@ -100,7 +94,7 @@ def main():
         E0, W = E[0], E[-1] - E[0]
         gap = float(E[E > E0 + 1e-9][0] - E0)
         hs = (E - E0) / W
-        x = np.cos(((np.pi - 2 * ETA) * hs + ETA) / 2)
+        x = x_of(hs)
         g0 = V[:, 0]
         sig = sigmas(gap / W)
         for gamma in GAMMAS:

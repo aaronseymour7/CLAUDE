@@ -16,9 +16,9 @@ from numpy.polynomial import chebyshev as C
 
 warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.dirname(HERE), os.path.join(os.path.dirname(HERE), "QETU"), HERE]
-from qetu import minmax, F  # noqa: E402
-from qsp_step import phases, response, sigmas  # noqa: E402
+sys.path[:0] = [HERE]
+from filter_design import minmax, F, sigmas  # noqa: E402
+from qsp_step import phases, response  # noqa: E402
 
 x = np.linspace(0, 1, 41)
 for gap, d in ((0.2, 8), (0.2, 16), (0.1, 24)):
