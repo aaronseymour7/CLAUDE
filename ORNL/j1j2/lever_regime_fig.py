@@ -38,7 +38,7 @@ ax[1].set_ylim(0, 1.05); ax[1].set_xlabel("overlap γ"); ax[1].set_ylabel("early
 ax[1].set_title("(b) Early-abort gain", loc="left", color=INK, fontsize=8); 
 h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="outside lower center", ncol=3, frameon=False)
 ax[1].xaxis.set_major_locator(FixedLocator([0.01, 0.03, 0.1, 0.3, 0.9]))
-ax[1].set_title("(b) Early-abort gain (all γ)", loc="left", color=INK, fontsize=8); ax[1].xaxis.set_minor_locator(NullLocator()); ax[1].xaxis.set_major_formatter(fmt)
+ax[1].set_title("(b) Early-abort gain, median over gaps", loc="left", color=INK, fontsize=8); ax[1].xaxis.set_minor_locator(NullLocator()); ax[1].xaxis.set_major_formatter(fmt)
 for a in ax: a.grid(True, which="major", color="#e6e8eb", lw=0.6)
 print(r.groupby("gamma_target").gain.describe()[["min", "50%", "max"]])
 fig.savefig(sys.argv[3], dpi=200); fig.savefig(sys.argv[3].rsplit(".", 1)[0] + ".pdf")
