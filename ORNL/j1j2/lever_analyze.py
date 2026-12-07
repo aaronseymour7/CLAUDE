@@ -11,7 +11,7 @@ Each family re-chooses its own setting (design option, R) per metric, so early a
 import sys, numpy as np, pandas as pd
 
 OUT = sys.argv[1]
-EPS = (1e-2, 1e-3)
+EPS = (1e-2, 1e-3, 1e-4)
 
 
 def aa_calls(p):
@@ -62,7 +62,7 @@ def main():
             sub = d[ok & mask]
             for met in ("rus", "aa", "ea_block", "ea_short", "ea_long"):
                 i = sub.groupby(keys)[met].idxmin()
-                c = sub.loc[i, keys + ["W", "g", "gamma", "p_J", "design", "c", "m", "R", "T_s", "time_E", "p", "infid", met]]
+                c = sub.loc[i, keys + ["delta", "W", "g", "gamma", "p_J", "design", "c", "m", "R", "T_s", "time_E", "p", "infid", met]]
                 c = c.rename(columns={met: "time_per_success"})
                 c["eps"], c["family"], c["metric"] = eps, fam, met
                 out.append(c)

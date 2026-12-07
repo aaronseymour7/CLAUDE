@@ -71,10 +71,11 @@ def ea_time(wq, x, seq):
 
 def eval_spec(fn, bankdir):
     S = np.load(fn, allow_pickle=False)
-    N, gt, W = int(S["N"]), float(S["gap_target"]), float(S["W"])
+    N, gt, W = int(S["N"]), str(S["gap_target"]), float(S["W"])
     x = (S["E"] - S["E"][0]) / W
     meta = json.loads(str(S["meta"]))
     banks = {gk: json.load(open(f"{bankdir}/bank_N{N}_gap{gt}_{gk}.json"))["bank"] for gk in ("singlet", "global")}
+    delta = float(S["delta"])
     rows = []
     for ti, (m, wts) in enumerate(zip(meta, S["trials"])):
         routes = [("H only", "global" if m["knob"] == "staggered" else "singlet", np.ones_like(x)),
@@ -93,7 +94,7 @@ def eval_spec(fn, bankdir):
                     wq = wts * fJ ** 2
                     blk = list(zip(t, dl)) * R
                     srt = sorted(blk)
-                    rows.append(dict(N=N, gap_target=gt, W=W, g=g, gap_used=gk, route=route, knob=m["knob"],
+                    rows.append(dict(N=N, gap_target=gt, delta=delta, W=W, g=g, gap_used=gk, route=route, knob=m["knob"],
                                      gamma_target=m["gamma_target"], gamma=m["gamma"], p_J=float(wts @ fJ ** 2),
                                      design=key, kind=dsg["kind"], c=dsg.get("c"), m=dsg["m"], R=R,
                                      max_leak=dsg["max_leak"], f0=dsg["f0"], T_s=R * dsg["T"], time_E=R * dsg["T"] / W,
