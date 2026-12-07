@@ -1,4 +1,5 @@
-"""Cluster-bootstrap exponent fits for queries per success (QPF RUS, QPF early abort, QETU) and QETU/QPF ratios.
+"""Query rows are fitted in g = Delta/W (column Delta holds g for them); time rows in Delta.
+Cluster-bootstrap exponent fits for queries per success (QPF RUS, QPF early abort, QETU) and QETU/QPF ratios.
     python j1j2/lever_fit_queries.py QUERIES.csv QETU_EXACT.csv OUT.csv"""
 import sys, os, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,10 +13,12 @@ sets = {"QPF RUS": q[q.metric == "rus"], "QPF early abort": q[q.metric == "ea_sh
 for v in qe.variant.unique(): sets[f"QETU {v}"] = qe[qe.variant == v]
 for name, d in sets.items():
     d = d.reset_index(drop=True)
+    if "QETU" in name: d = d.assign(Delta=d.g)
     for y in ("queries_per_success",) + (("time_per_success",) if "QPF" in name else ()):
-        co, r = fit(d, y, False); B = boot(d, y, False, B=1000)
-        lo, hi = np.percentile(B, [2.5, 97.5], axis=0); R2 = 1 - r.var() / np.log(d[y]).var()
-        rows.append(dict(set=name, y=y, n=len(d), Delta=co[1], Delta_lo=lo[1], Delta_hi=hi[1], gamma=co[2], gamma_lo=lo[2],
+        dd = d.assign(Delta=d.Delta / d.W) if (y == "queries_per_success" and "QPF" in name) else d   # query fits in g
+        co, r = fit(dd, y, False); B = boot(dd, y, False, B=1000)
+        lo, hi = np.percentile(B, [2.5, 97.5], axis=0); R2 = 1 - r.var() / np.log(dd[y]).var()
+        rows.append(dict(set=name, y=y, n=len(dd), Delta=co[1], Delta_lo=lo[1], Delta_hi=hi[1], gamma=co[2], gamma_lo=lo[2],
                          gamma_hi=hi[2], eps=co[3], eps_lo=lo[3], eps_hi=hi[3], R2=R2))
 out = pd.DataFrame(rows); out.to_csv(sys.argv[3], index=False)
 pd.set_option("display.width", 200); print(out.round(3))
