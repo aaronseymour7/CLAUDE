@@ -1,5 +1,5 @@
 """Where the trial weight lies before and after the minimax filter (exact evolution), one (N, gap) point,
-brick-layer trial vs imaginary-time trial at the same overlap.
+rotated-ground-state trial vs imaginary-time trial at the same overlap.
     python j1j2/lever_weight_fig.py SPEC.npz BANK.json GAMMA EPS OUT.pdf"""
 import json, sys, os
 import numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -37,12 +37,12 @@ INK, MUTED = "#1f2328", "#6e7781"; C0, C1 = "#9aa4b1", "#2a6fdb"
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": MUTED})
 fig, ax = plt.subplots(2, 2, figsize=(7.0, 4.2), sharex=True, gridspec_kw=dict(height_ratios=[1, 2]), constrained_layout=True)
 bins = np.linspace(0, 1, 61); ctr = 0.5 * (bins[1:] + bins[:-1])
-for c, (name, w) in enumerate([("brick-layer trial", brick), ("imaginary-time trial", ite)]):
+for c, (name, w) in enumerate([("rotated ground state", brick), ("imaginary-time trial", ite)]):
     T, k, R, a2, p, inf = best(w)
     xx = np.linspace(0, 1, 4000); fx = np.prod(np.cos(np.outer(xx, bank[k]["times"])), axis=1) ** (2 * R)
     ax[0, c].semilogy(xx, np.maximum(fx, 1e-16), color=INK, lw=1)
     ax[0, c].set_ylim(1e-12, 2)
-    ax[0, c].set_title(f"{name}, γ = {w[0]:.2f}: filter $f^2$ ({k.split('_')[-1]}, R = {R})", loc="left", fontsize=8, color=INK)
+    ax[0, c].set_title(f"{name}, overlap γ = {w[0]:.2f}", loc="left", fontsize=8, color=INK)
     after = w * a2 / p
     hb, _ = np.histogram(lam[1:], bins, weights=w[1:]); ha, _ = np.histogram(lam[1:], bins, weights=after[1:])
     ax[1, c].bar(ctr, np.maximum(hb, 1e-20), width=0.8 / 60, color=C0, label="excited weight before")
