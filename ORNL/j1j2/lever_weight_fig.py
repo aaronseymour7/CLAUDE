@@ -48,6 +48,9 @@ for c, (name, w) in enumerate([("brick-layer trial", brick), ("imaginary-time tr
     ax[1, c].bar(ctr, np.maximum(hb, 1e-20), width=0.8 / 60, color=C0, label="excited weight before")
     ax[1, c].bar(ctr, np.maximum(ha, 1e-20), width=0.45 / 60, color=C1, label="excited weight after (post-selected)")
     ax[1, c].axvspan(0, g, color="#e7f1fb", lw=0)
+    for r_ in (0, 1):
+        ax[r_, c].axvline(g, color="#d9822b", lw=1, ls="--")
+    ax[1, c].text(g - 0.006, 3e-9, "singlet gap Δ", rotation=90, ha="right", va="bottom", color="#b0651d", fontsize=7)
     ax[1, c].set_yscale("log"); ax[1, c].set_ylim(1e-10, 1); ax[1, c].set_xlabel("scaled energy $(E-E_0)/W$")
     edge = (lam > 0) & (lam < 2 * g)
     print(name, "gamma", w[0], "design", k, R, "p", p, "infid", inf,
