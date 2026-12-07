@@ -32,11 +32,10 @@ for a, d, ycol, ylab, title in ((ax[0], r, "time_per_success", "time per success
     a.set_xlabel("singlet gap Δ $(J_1)$"); a.set_ylabel(ylab); a.set_title(title, loc="left", color=INK, fontsize=8)
     a.xaxis.set_major_locator(FixedLocator([0.3, 0.5, 1, 2, 3.5])); a.xaxis.set_minor_locator(NullLocator()); a.xaxis.set_major_formatter(fmt)
 gs = r.groupby("gamma_target").gain; med, lo, hi = gs.median(), gs.min(), gs.max()
-ax[1].fill_between(med.index, lo, hi, color="#6e7781", alpha=0.2, lw=0, label="range over gaps")
-ax[1].semilogx(med.index, med, "-o", color="#1f2328", ms=3, lw=1.6, label="median over gaps")
+ax[1].semilogx(med.index, med, "-o", color="#1f2328", ms=3, lw=1.6, label="median over gaps Δ")
 ax[1].axhline(1, color=MUTED, lw=0.8, ls="--")
 ax[1].set_ylim(0, 1.05); ax[1].set_xlabel("overlap γ"); ax[1].set_ylabel("early abort / RUS time")
-ax[1].set_title("(b) Early-abort gain", loc="left", color=INK, fontsize=8); ax[1].legend(frameon=False, fontsize=7, loc="upper left")
+ax[1].set_title("(b) Early-abort gain", loc="left", color=INK, fontsize=8); 
 h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="outside lower center", ncol=3, frameon=False)
 ax[1].xaxis.set_major_locator(FixedLocator([0.01, 0.03, 0.1, 0.3, 0.9]))
 ax[1].set_title("(b) Early-abort gain (all γ)", loc="left", color=INK, fontsize=8); ax[1].xaxis.set_minor_locator(NullLocator()); ax[1].xaxis.set_major_formatter(fmt)
