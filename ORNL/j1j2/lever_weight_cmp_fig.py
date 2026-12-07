@@ -11,15 +11,15 @@ w = [w for m, w in zip(meta, S["trials"]) if m["knob"] == "singlet" and abs(m["g
 bank = json.load(open(bankf))["bank"]
 
 def pick(keys):
-    b = None
+    """R = 1 for every design. Minimax: cheapest c that meets eps in one block; published: their single design,
+    whether or not one block meets eps."""
+    ok, any_ = None, None
     for k in keys:
         d = bank[k]; f = np.prod(np.cos(np.outer(lam, d["times"]) + np.asarray(d["phases"])), axis=1)
-        for R in range(1, 9):
-            a2 = f ** (2 * R); p = w @ a2; inf = 1 - w[0] * a2[0] / p
-            if inf <= EPS:
-                if b is None or R * d["T"] / p < b[0]: b = (R * d["T"] / p, k, R, a2, p, inf)
-                break
-    return b
+        a2 = f ** 2; p = w @ a2; inf = 1 - w[0] * a2[0] / p; c = (d["T"] / p, k, 1, a2, p, inf)
+        if inf <= EPS and (ok is None or c[0] < ok[0]): ok = c
+        if any_ is None or inf < any_[5]: any_ = c
+    return ok or any_
 
 sets = [("minimax (v5)", [k for k in bank if k.startswith("mm_nocap_c")], "#2a6fdb"),
         ("published v4 $(t_i)$", ["pub_v4"], "#d9822b"),
@@ -33,14 +33,14 @@ ax[1].step(ctr, np.maximum(hb, 1e-20), where="mid", color="#9aa4b1", lw=1, label
 for i, (lab, keys, col) in enumerate(sets):
     T, k, R, a2, p, inf = pick(keys); d = bank[k]
     fx = np.prod(np.cos(np.outer(xx, d["times"]) + np.asarray(d["phases"])), axis=1) ** (2 * R)
-    ax[0].semilogy(xx, np.maximum(fx, 1e-16), color=col, lw=1, label=f"{lab}, R = {R}")
+    ax[0].semilogy(xx, np.maximum(fx, 1e-16), color=col, lw=1, label=lab)
     after = w * a2 / p; ha, _ = np.histogram(lam[1:], bins, weights=after[1:])
     ax[1].step(ctr, np.maximum(ha, 1e-20), where="mid", color=col, lw=1.2, label=f"{lab}: 1−F = {inf:.1e}, T/p = {T / W:.0f}")
     print(lab, k, R, "T_succ", T / W, "infid", inf, "p", p, "f0^2", a2[0])
 for a in ax:
-    a.axvspan(0, g, color="#e7f1fb", lw=0); a.axvline(g, color=MUTED, lw=1, ls="--")
-ax[1].text(g - 0.006, 3e-9, "singlet gap Δ", rotation=90, ha="right", va="bottom", color=MUTED, fontsize=7)
-ax[0].set_ylim(1e-12, 2); ax[0].set_ylabel("$f^{2R}$"); 
+    a.axvline(g, color=MUTED, lw=1, ls="--")
+
+ax[0].set_ylim(1e-12, 2); ax[0].set_ylabel("$f^2$"); 
 ax[1].set_yscale("log"); ax[1].set_ylim(1e-10, 1); ax[1].set_ylabel("excited weight per bin"); ax[1].set_xlabel("scaled energy $(E-E_0)/W$")
-h, l = ax[1].get_legend_handles_labels(); fig.legend(h, l, loc="outside lower center", ncol=1, frameon=False, fontsize=7)
+h, l = ax[1].get_legend_handles_labels(); from matplotlib.lines import Line2D; h.append(Line2D([], [], color="#6e7781", lw=1, ls="--")); l.append("singlet gap $\\Delta$"); fig.legend(h, l, loc="outside lower center", ncol=1, frameon=False, fontsize=7)
 fig.savefig(out); fig.savefig(out.replace(".pdf", ".png"), dpi=150)

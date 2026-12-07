@@ -26,7 +26,7 @@ F = {k: np.prod(np.cos(np.outer(lam, d["times"])), axis=1) for k, d in bank.item
 def best(w):
     b = None
     for k, d in bank.items():
-        for R in range(1, 9):
+        for R in (1,):
             a2 = F[k] ** (2 * R); p = w @ a2; inf = 1 - w[0] * a2[0] / p
             if inf <= EPS:
                 if b is None or R * d["T"] / p < b[0]: b = (R * d["T"] / p, k, R, a2, p, inf)
@@ -41,16 +41,14 @@ for c, (name, w) in enumerate([("brick-layer trial", brick), ("imaginary-time tr
     T, k, R, a2, p, inf = best(w)
     xx = np.linspace(0, 1, 4000); fx = np.prod(np.cos(np.outer(xx, bank[k]["times"])), axis=1) ** (2 * R)
     ax[0, c].semilogy(xx, np.maximum(fx, 1e-16), color=INK, lw=1)
-    ax[0, c].axvspan(0, g, color="#e7f1fb", lw=0); ax[0, c].set_ylim(1e-12, 2)
+    ax[0, c].set_ylim(1e-12, 2)
     ax[0, c].set_title(f"{name}, γ = {w[0]:.2f}: filter $f^2$ ({k.split('_')[-1]}, R = {R})", loc="left", fontsize=8, color=INK)
     after = w * a2 / p
     hb, _ = np.histogram(lam[1:], bins, weights=w[1:]); ha, _ = np.histogram(lam[1:], bins, weights=after[1:])
     ax[1, c].bar(ctr, np.maximum(hb, 1e-20), width=0.8 / 60, color=C0, label="excited weight before")
     ax[1, c].bar(ctr, np.maximum(ha, 1e-20), width=0.45 / 60, color=C1, label="excited weight after (post-selected)")
-    ax[1, c].axvspan(0, g, color="#e7f1fb", lw=0)
     for r_ in (0, 1):
-        ax[r_, c].axvline(g, color="#d9822b", lw=1, ls="--")
-    ax[1, c].text(g - 0.006, 3e-9, "singlet gap Δ", rotation=90, ha="right", va="bottom", color="#b0651d", fontsize=7)
+        ax[r_, c].axvline(g, color="#6e7781", lw=1, ls="--")
     ax[1, c].set_yscale("log"); ax[1, c].set_ylim(1e-10, 1); ax[1, c].set_xlabel("scaled energy $(E-E_0)/W$")
     edge = (lam > 0) & (lam < 2 * g)
     print(name, "gamma", w[0], "design", k, R, "p", p, "infid", inf,
@@ -58,5 +56,5 @@ for c, (name, w) in enumerate([("brick-layer trial", brick), ("imaginary-time tr
           "| after: residual in [g,2g] %.3f" % (after[edge].sum() / after[1:].sum()))
     ax[1, c].text(0.98, 0.95, f"ground: {w[0]:.2f} → {after[0]:.4f}\n1−F = {inf:.1e}", transform=ax[1, c].transAxes,
                   ha="right", va="top", color=INK)
-ax[0, 0].set_ylabel("$f^2$"); ax[1, 0].set_ylabel("weight per bin"); h, l = ax[1, 0].get_legend_handles_labels(); fig.legend(h, l, loc="outside lower center", ncol=2, frameon=False)
+ax[0, 0].set_ylabel("$f^2$"); ax[1, 0].set_ylabel("weight per bin"); h, l = ax[1, 0].get_legend_handles_labels(); from matplotlib.lines import Line2D; h.append(Line2D([], [], color="#6e7781", lw=1, ls="--")); l.append("singlet gap $\\Delta$"); fig.legend(h, l, loc="outside lower center", ncol=2, frameon=False)
 fig.savefig(out); fig.savefig(out.replace(".pdf", ".png"), dpi=150)
