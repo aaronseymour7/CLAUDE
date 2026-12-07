@@ -37,7 +37,7 @@ INK, MUTED = "#1f2328", "#6e7781"; C0, C1 = "#9aa4b1", "#2a6fdb"
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": MUTED})
 fig, ax = plt.subplots(2, 2, figsize=(7.0, 4.2), sharex=True, gridspec_kw=dict(height_ratios=[1, 2]), constrained_layout=True)
 bins = np.linspace(0, 1, 61); ctr = 0.5 * (bins[1:] + bins[:-1])
-for c, (name, w) in enumerate([("rotated ground state", brick), ("imaginary-time trial", ite)]):
+for c, (name, w) in enumerate([("(a) rotated exact ground state", brick), ("(b) imaginary-time-evolved dimer", ite)]):
     T, k, R, a2, p, inf = best(w)
     xx = np.linspace(0, 1, 4000); fx = np.prod(np.cos(np.outer(xx, bank[k]["times"])), axis=1) ** (2 * R)
     ax[0, c].semilogy(xx, np.maximum(fx, 1e-16), color=INK, lw=1)
