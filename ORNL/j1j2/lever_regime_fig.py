@@ -22,10 +22,10 @@ INK, MUTED = "#1f2328", "#6e7781"
 plt.rcParams.update({"font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
                      "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False})
 G = [0.01, 0.1, 0.9]; col = {0.01: "#2a6fdb", 0.1: "#d9822b", 0.9: "#3a9a5b"}; mk = {0.01: "o", 0.1: "s", 0.9: "^"}
-fig, ax = plt.subplots(1, 3, figsize=(7.0, 2.8), constrained_layout=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.6, 2.8), constrained_layout=True)
 fmt = FuncFormatter(lambda v, _: f"{v:g}")
 for a, d, ycol, ylab, title in ((ax[0], r, "time_per_success", "time per success $(1/J_1)$", "(a) RUS time"),
-                                (ax[2], q, "cx_per_success", "CX per success", "(c) RUS CX (Trotterized)")):
+):
     for g in G:
         s = d[d.gamma_target == g].sort_values("Delta")
         a.loglog(s.Delta, s[ycol], "-", marker=mk[g], color=col[g], ms=3.5, lw=1.5, label=f"overlap γ = {g:g}")
