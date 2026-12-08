@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+data/spectra_rebuilt/
+data/designs_rebuilt/
